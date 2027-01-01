@@ -23,6 +23,17 @@ If Steam does not start or its window stays empty, see [docs/troubleshooting.md]
 macOS 27.3 has a bug that blocks Steam on Macs with some VPNs, firewalls or antivirus tools, and this
 repository has a fix for it.
 
+## Set it up now with an AI assistant
+
+Until the installer exists, an AI assistant that can run commands on your Mac can do the setup. Paste this:
+
+```text
+Clone https://github.com/regressEdo/sto-macos-installer, read AGENTS.md and follow it to get
+Star Trek Online running on this Mac. Stop and ask me whenever it says that I have to do something.
+```
+
+You sign in to Steam and the game yourself. You can also follow the steps in [AGENTS.md](AGENTS.md) by hand.
+
 ## How it will work
 
 The installer will set up [Whisky](https://github.com/frankea/Whisky), a free app that runs Windows
