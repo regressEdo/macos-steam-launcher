@@ -2,7 +2,7 @@
 
 Steam app ID 9900, [store page](https://store.steampowered.com/app/9900/Star_Trek_Online/). Windows only.
 
-Tested 2027-01-01 on macOS 27.3, Apple M5 Pro, 48 GB memory, Whisky 3.10.7.
+Tested 2027-01-01 on macOS 27.3 with Apple Silicon and Whisky 3.10.7.
 
 **Result: runs in a window, and the game world loads.** Full screen does not work on a large monitor.
 
@@ -11,7 +11,7 @@ Tested 2027-01-01 on macOS 27.3, Apple M5 Pro, 48 GB memory, Whisky 3.10.7.
 | Install from Steam | Works, but Steam only downloads 192 MB. The game's own launcher fetches the rest. |
 | First-run setup (DirectX) | Works. Steam runs it by itself. |
 | Launcher | Works. It updates itself and restarts once, which is normal. |
-| Log in to the launcher and download | Works. 22 GB in about 17 minutes. |
+| Log in to the launcher and download | Works. About 22 GB. |
 | Start the game with Engage | Works |
 | Play in full screen | Does not work, [see below](#the-first-screen-ignores-the-mouse) |
 | Play in a window | Works |
@@ -27,9 +27,9 @@ Leave it running. Here the launcher wrote nothing for almost 6 minutes at 22 GB,
 
 ## The first screen ignores the mouse
 
-**Cause.** The game starts in full screen and first shows a brightness screen. On a 5120x2160 monitor it drew a
-2560x1080 picture, and clicks on that screen had no effect. Wine's log shows the picture being rebuilt about 70 times
-per second the whole time.
+**Cause.** The game starts in full screen and first shows a brightness screen. On a large monitor it drew a
+picture half as wide and high as the screen, and clicks had no effect. Wine's log shows the picture being rebuilt about 70
+times per second the whole time.
 
 **Fix.** Run the game in a window. The picture then has the same size as the window, clicks work and the rebuilding
 stops. Here the game changed to a window during its second start, and it is not known yet what triggered that. The
@@ -50,14 +50,29 @@ do not post it as it is.
 
 ## Speed
 
-Measured while playing in a 1512x949 window on the laptop's 120 Hz screen, with the game's LOW preset, DXMT and normal
-priority. To measure it yourself, see [troubleshooting](../troubleshooting.md#measure-the-frame-rate).
+Measured while playing in a window on a 120 Hz screen, with the game's LOW preset, DXMT and normal priority. Your speed
+depends on your Mac. To measure it, see [troubleshooting](../troubleshooting.md#measure-the-frame-rate).
 
 - **About 108 frames per second.** The slowest 1% of frames took 24 ms or more, which shows as short hitches.
 - **The processor is the limit.** The game's main thread was busy 88% of the time, almost all of it in translated Windows
   code. The graphics chip was 65% busy.
 - DXMT preparing new effects did not cause the hitches. None of 54 slow frames came at such a moment.
 - When another app is in front, the game slows itself down to 5 frames per second. Do not measure then.
+
+### Turn on V-sync
+
+In the game's options, open the Display tab, set Monitor Vertical Sync to On and click Apply. The frames come more evenly and
+the Mac has less to do:
+
+| | Without | With V-sync |
+|---|---|---|
+| Frames drawn per second | 142 | 108 |
+| Frames that a 120 Hz screen can show per second (estimate) | 107 | 108 |
+| Frames in step with the screen | 23% | 98% |
+| Graphics chip, used by the game | 65% | 51% |
+| Processor power used by the game | 14.4 W | 11.6 W |
+
+It does not remove the short hitches. What causes those is still being tested.
 
 ### Use DXMT
 
@@ -77,10 +92,10 @@ The game's [licence](https://store.steampowered.com/eula/9900_eula_0) forbids us
 These files stand in for parts of Windows and leave the game's own files alone, but no statement from the publisher about
 this was found. Decide for yourself.
 
-## The resolution scale option does nothing
+## The resolution scale makes no visible difference
 
-Set it in the game's chat instead: `/renderscale 0.5` for half size, `/renderscale 1` for full size. It works straight away.
-Standing still, 0.5 gave 134 frames per second here and 1 gave 118.
+Leave it at full size by typing `/renderscale 1` in the game's chat.
 
-Why the option fails is not known yet. About 30 seconds after the test the scale was back near 0.8, so type the command again
-if the picture changes.
+`/renderscale 0.5` and the option in the game's menu made no visible difference here, and the reason is not known yet. The
+game does react to the command: its graphics memory changes by the expected amount. Standing still without V-sync, 0.5 gave
+134 frames per second and 1 gave 118.

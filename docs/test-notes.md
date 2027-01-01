@@ -3,7 +3,7 @@
 What was checked while setting up Whisky and Windows Steam by hand, before any launcher is written.
 Each game has its own notes in [games](games).
 
-Started 2027-01-01 on macOS 27.3, Apple M5 Pro, 48 GB memory.
+Started 2027-01-01 on macOS 27.3 with Apple Silicon.
 Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 
 | Step | Result |
@@ -13,7 +13,7 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 | Create a bottle from the command line | Works |
 | Install Windows Steam silently | Works, with `SteamSetup.exe /S`. Took 41 seconds. |
 | Steam updates itself and starts | Works. Its interface processes stay running and it reaches Steam's servers. |
-| Steam's sign-in page loads | Only with the fix in [`src/loopback_port.c`](../src/loopback_port.c) on this Mac. See [troubleshooting](troubleshooting.md#steam-rejects-its-own-window). |
+| Steam's sign-in page loads | Only with the fix in [`src/loopback_port.c`](../src/loopback_port.c) if macOS has the port bug. See [troubleshooting](troubleshooting.md#steam-rejects-its-own-window). |
 | Sign in to Steam | Works, and the sign-in is remembered after a restart |
 | Start a game directly with `steam://rungameid/<app ID>` | Works. Steam was signed in after 20 to 52 seconds, and the game's launcher opened about 5 seconds later. |
 
@@ -49,7 +49,7 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
   an app that is marked as a game might help. Not tested, and a developer of a Java game
   [could not get that to work](https://www.developer.apple.com/forums/thread/787702).
 - Frames can come in pairs: two within 5 ms, then none for about 15 ms, so the screen shows fewer than the counter says. In
-  Star Trek Online that was half of the frames while standing still and 12% while playing. DXMT has an option for it,
-  `d3d11.preferredMaxFrameRate`, which is set through `DXMT_CONFIG`. Not tested.
+  Star Trek Online that was half of the frames while standing still and 12% while playing. Turning on V-sync in the game
+  fixed it. DXMT also has an option, `d3d11.preferredMaxFrameRate`, which is set through `DXMT_CONFIG`. Not tested.
 - On a Retina screen, Wine draws a window at half the sharpness in each direction and macOS enlarges it. DXMT can enlarge the
   picture itself (`d3d11.metalSpatialUpscaleFactor`), which may look better. Not tested.

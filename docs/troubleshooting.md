@@ -2,7 +2,7 @@
 
 Problems found while getting Windows Steam to run in Whisky on macOS 27.3, and how to check for each one.
 
-Tested with macOS 27.3 (26C62), Apple M5 Pro, Whisky 3.10.7 (engine 4.8.11) and Steam client 1797911173.
+Tested with macOS 27.3 on Apple Silicon, Whisky 3.10.7 (engine 4.8.11) and Steam client 1797911173.
 Commands assume the bottle is called `Steam`. Problems with a single game are in [games](games).
 
 ## Start here
@@ -158,8 +158,8 @@ users report mixed results, so do not expect much.
 ## Antivirus scanning
 
 **Cause.** Antivirus tools can scan each file when it is first opened, and Wine opens thousands. Here the first
-open of an engine file took about 2 ms and the second 0.1 ms. Microsoft Defender used up to 2.6 processor cores
-while Steam started.
+open of an engine file took about 2 ms and the second 0.1 ms. An antivirus used up to 2.6 processor cores while Steam
+started.
 
 **Fix.** Usually nothing: later starts are faster. Excluding the Whisky engine and bottle folders lowered the
 load, but it **did not fix the sign-in window**, and excluded folders are no longer checked for malware.
