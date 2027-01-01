@@ -10,8 +10,9 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 | Install Whisky with Homebrew | Works. The app is notarized by Apple. |
 | Install the Wine engine | Works, by opening Whisky once. No clicks were needed. |
 | Create a bottle from the command line | Works |
-| Install Windows Steam silently | In progress |
-| Sign in to Steam | Not tested |
+| Install Windows Steam silently | Works, with `SteamSetup.exe /S`. Took 41 seconds. |
+| Steam updates itself and starts | Works. Its interface processes stay running and it reaches Steam's servers. |
+| Sign in to Steam | In progress. Whether the window draws correctly is not confirmed yet. |
 | Install the game | Not tested |
 | Launcher opens and accepts a login | Not tested |
 | Reach the game world | Not tested |
@@ -24,3 +25,6 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
   without the "Install Whisky CLI..." menu item.
 - Homebrew's own `wine-stable` package was disabled on 2026-09-01 because it fails Apple's Gatekeeper
   check, so it is not an option.
+- Bottles are stored in `~/Library/Containers/com.franke.Whisky/Bottles/<id>`.
+- Starting `Steam.exe` with `steam://install/9900` should open the game's install dialog after sign-in.
+  Not confirmed yet.
