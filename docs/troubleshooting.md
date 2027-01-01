@@ -11,6 +11,7 @@ Commands assume the bottle is called `Star Trek Online`.
 |---|---|
 | "steamwebhelper is not responding", error `0x3008`, or a sign-in window that never loads | [Steam rejects its own window](#steam-rejects-its-own-window) |
 | Nothing happens for 1 to 3 minutes after starting Steam | [Slow name lookup](#slow-name-lookup) |
+| You are signed in, but the store or other pages keep loading | [Pages keep loading](#pages-keep-loading) |
 | The first start is slow and your antivirus is busy | [Antivirus scanning](#antivirus-scanning) |
 
 Wait at least 3 minutes before you decide that Steam is stuck. Restarting it early hides the real problem.
@@ -64,7 +65,7 @@ the connection was accepted and the page was created in both completed starts.
 ## Slow name lookup
 
 **Cause.** Each time Wine starts, it looks up your Mac's own name in DNS. If no answer comes back, each lookup
-takes about 30 seconds, and there are several. Nothing uses the processor meanwhile, so it looks frozen.
+takes 30 seconds or more, and there are several. Nothing uses the processor meanwhile, so it looks frozen.
 
 **Check.** While it seems stuck, run this. If it prints a line with `dns_res_send`, this is the cause:
 
@@ -72,8 +73,17 @@ takes about 30 seconds, and there are several. Nothing uses the processor meanwh
 sample "$(pgrep -f wineboot.exe | head -1)" 1 2>/dev/null | grep -m1 dns_res_send
 ```
 
-**Fix.** None yet. Wait: it continues by itself, after 1.5 to 3 minutes here. It does not happen on every start.
+**Fix.** None yet. Wait: it continues by itself, after 1.5 to 3 minutes here. It does not happen on every start:
+some took about 20 seconds.
 Setting `RES_OPTIONS="timeout:1 attempts:1"` did not help. Why the lookups go unanswered is not known.
+
+## Pages keep loading
+
+**Cause.** Not proven. It happened once, right after the first sign-in. Steam's browser had no web connections
+open, although the same pages loaded in under half a second outside Steam.
+
+**Fix.** Quit Steam completely and start it again. Your sign-in is remembered. If you only want to install the
+game, you can skip the store page by adding `steam://install/9900` to the end of the command that starts Steam.
 
 ## Antivirus scanning
 

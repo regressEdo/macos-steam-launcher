@@ -13,9 +13,11 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 | Install Windows Steam silently | Works, with `SteamSetup.exe /S`. Took 41 seconds. |
 | Steam updates itself and starts | Works. Its interface processes stay running and it reaches Steam's servers. |
 | Steam's sign-in page loads | Only with the fix in [`src/loopback_port.c`](../src/loopback_port.c) on this Mac. See [troubleshooting](troubleshooting.md#steam-rejects-its-own-window). |
-| Sign in to Steam | In progress |
-| Install the game | Not tested |
-| Launcher opens and accepts a login | Not tested |
+| Sign in to Steam | Works, and the sign-in is remembered after a restart |
+| Install the game from Steam | Works, but Steam only downloads 192 MB. The launcher has to fetch the rest. |
+| First-run setup (DirectX) | Works. Steam runs it by itself. |
+| Launcher starts | Works |
+| Launcher accepts a login and downloads the game | In progress |
 | Reach the game world | Not tested |
 
 ## Findings for the installer
@@ -27,8 +29,8 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 - Homebrew's own `wine-stable` package was disabled on 2026-09-01 because it fails Apple's Gatekeeper
   check, so it is not an option.
 - Bottles are stored in `~/Library/Containers/com.franke.Whisky/Bottles/<id>`.
-- Starting `Steam.exe` with `steam://install/9900` should open the game's install dialog after sign-in.
-  Not confirmed yet.
+- Starting `Steam.exe` with `steam://install/9900` opens the game's install prompt after sign-in, so
+  users do not need the store page.
 - macOS 27.3 can break Steam when a network filter is active. The installer should run the check from the
   troubleshooting guide and load the fix only on Macs that need it.
 - The fix has to be loaded when Wine starts, so the installer needs its own way to launch Steam. Starting
