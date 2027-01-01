@@ -43,6 +43,8 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
   works with Star Trek Online.
 - `whisky run <bottle> <program> --command` prepares a bottle and only prints the start command. A launcher that starts Wine
   itself has to call it first. Otherwise Steam's window gets the wrong graphics files once Apple's toolkit is imported.
+- Once Apple's toolkit is imported, a game's Chromium launcher needs DXVK settings of its own. Whisky writes them for Electron
+  and NW.js programs, but not for Star Trek Online's launcher, which only has a `libcef.dll`.
 - Clicking a game in Whisky's Library starts it at once, without the port fix. Without Apple's toolkit it also switches the
   bottle to DXVK. Importing the toolkit switched it back.
 - Quitting Whisky ends Steam and the game, unless the user changes a setting (`killOnTerminate`). The launcher should not leave

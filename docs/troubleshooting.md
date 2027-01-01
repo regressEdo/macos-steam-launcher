@@ -153,7 +153,16 @@ DirectX 12 game has been tried yet.
 /Applications/Whisky.app/Contents/Resources/WhiskyCmd run 'Steam' 'C:\Program Files (x86)\Steam\Steam.exe' --command > /dev/null
 ```
 
-**Done when** this prints `ready`. Then start Steam as usual.
+If the game has its own launcher with a `libcef.dll` next to it, as Star Trek Online does, the same applies to that launcher. It
+is built on Chromium like Steam's window, but Whisky does not recognise it. Copy Steam's settings to it, with the name of the
+launcher's program in place of `Star Trek Online.exe`:
+
+```sh
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
+wine64 reg copy 'HKCU\Software\Wine\AppDefaults\steamwebhelper.exe\DllOverrides' 'HKCU\Software\Wine\AppDefaults\Star Trek Online.exe\DllOverrides' /s /f
+```
+
+**Done when** this prints `ready`. Wait 10 seconds so that Wine can stop, then start Steam as usual.
 
 ```sh
 eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"; [ -n "$CX_APPLEGPTK_LIBD3DSHARED_PATH" ] && ! head -c 128 "$WINEPREFIX/drive_c/windows/system32/dxgi.dll" | grep -aq 'Wine builtin DLL' && echo ready

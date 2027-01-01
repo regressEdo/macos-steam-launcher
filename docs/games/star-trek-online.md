@@ -88,8 +88,11 @@ eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
 cp -n "$HOME/Library/Application Support/com.franke.Whisky/Libraries/DXMT/x64/"{d3d11,d3d10core,dxgi}.dll "$WINEPREFIX/drive_c/Program Files (x86)/Steam/steamapps/common/Star Trek Online/Star Trek Online/Live/x64/"
 ```
 
-To go back to DXVK, delete those three files. If you have [added DirectX 12](../troubleshooting.md#add-directx-12), the game
-keeps DXMT, and deleting the files moves it to Apple's D3DMetal instead. That one has not been tried with this game.
+To go back to DXVK, delete those three files.
+
+This game does not need DirectX 12. If you have [added it](../troubleshooting.md#add-directx-12) for another one, the game keeps
+DXMT, but its launcher needs the extra step described there. Deleting the three files then moves the game to Apple's D3DMetal
+instead of DXVK, which has not been tried with this game.
 
 The game's [licence](https://store.steampowered.com/eula/9900_eula_0) forbids using other software to modify the game.
 These files stand in for parts of Windows and leave the game's own files alone, but no statement from the publisher about
