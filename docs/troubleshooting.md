@@ -14,7 +14,8 @@ Commands assume the bottle is called `Steam`. Problems with a single game are in
 | You are signed in, but the store or other pages keep loading | [Pages keep loading](#pages-keep-loading) |
 | Steam goes offline, or an online game loses its login | [Steam signs you out](#steam-signs-you-out) |
 | A game ignores the mouse in full screen | Run it in a window. Seen with [Star Trek Online](games/star-trek-online.md#the-first-screen-ignores-the-mouse). |
-| Games are slower than expected | [Games run at low priority](#games-run-at-low-priority) |
+| Games are slower than expected | [Measure the frame rate](#measure-the-frame-rate), then check for [DXVK](#games-run-on-dxvk) and [low priority](#games-run-at-low-priority) |
+| Game Mode does not turn on | [macOS does not see a game](#game-mode-does-not-turn-on) |
 | The first start is slow and your antivirus is busy | [Antivirus scanning](#antivirus-scanning) |
 
 Wait at least 3 minutes before you decide that Steam is stuck. Restarting it early hides the real problem.
@@ -112,8 +113,47 @@ other apps get the processor first. zsh is the default shell on a Mac.
 ps -axo nice=,command= | grep -i 'steam\.exe' | grep -v grep | awk '{print $1}' | sort -u
 ```
 
-**Fix.** Quit Steam, run `unsetopt bg_nice` in the same Terminal window, and start Steam again. How much speed this gains has
-not been measured yet.
+**Fix.** Quit Steam, run `unsetopt bg_nice` in the same Terminal window, and start Steam again. With little else running
+it made no clear difference here: the game's threads waited slightly less for a free core. The frame rate was not compared.
+
+## Games run on DXVK
+
+**Cause.** Whisky recommends DXMT for DirectX 11 games, but only sets it up when it starts the game itself. If Steam starts the
+game, it falls back to DXVK. In Star Trek Online, DXVK's busiest thread used twice as much processor time as DXMT's.
+
+**Check.** Look for `d3d11.dll` next to the game's program file. If it is not there, the game uses DXVK.
+
+**Fix.** Copy DXMT's files there. [Star Trek Online's page](games/star-trek-online.md#use-dxmt) has the command. For another game,
+change the folder at the end. DXMT was slower in part of
+[one benchmark](https://xenospectrum.com/en/fx-steam-launcher-steamos-mac-silicon-graphics-pipeline/), so measure both.
+
+## Measure the frame rate
+
+Apple's Metal overlay can show it and write it to a log. Quit Steam, then use the start command from
+[AGENTS.md](../AGENTS.md#6-start-steam-and-install-the-game) with `MTL_HUD_ENABLED=1 MTL_HUD_LOG_ENABLED=1` added at the start of
+its last line. The overlay then appears in the windows of Steam and its games.
+
+Play for a minute, then run this. It reads roughly the last minute, and may list Steam's own windows too:
+
+```sh
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
+grep 'metal-HUD: ' "$WINEPREFIX/steam-start.log" | tail -60 | awk -F'metal-HUD: ' '{p=$1; sub(/.*wine\[/,"",p); sub(/:.*/,"",p); n=split($2,v,","); for(i=4;i<=n;i+=2){t[p]+=v[i]; c[p]++}} END {for(p in t) if(t[p]) printf "process %s: %.0f frames per second\n", p, c[p]*1000/t[p]}'
+```
+
+## Game Mode does not turn on
+
+**Cause.** macOS turns it on for [full-screen apps](https://support.apple.com/en-us/105118) that it knows are games. It sees a
+Windows game only as a program called `wine`, without any app details.
+
+**Check.** Run this while the game is open. `NULL` means that macOS has no app details:
+
+```sh
+lsappinfo list | grep -A1 '"wine"' | grep bundleID
+```
+
+**Fix.** None tested yet. A CrossOver user [suggests](https://www.codeweavers.com/support/forums/general?t=27&msg=361553) forcing
+it for the whole Mac with `gamepolicyctl game-mode set on`, which comes with Xcode, and switching it back after playing. CrossOver
+users report mixed results, so do not expect much.
 
 ## Antivirus scanning
 

@@ -17,7 +17,7 @@ Tested 2027-01-01 on macOS 27.3, Apple M5 Pro, 48 GB memory, Whisky 3.10.7.
 | Play in a window | Works |
 | Log in to the game's servers | Works, if you are [quick on the first screen](#connection-to-the-account-server-timed-out) |
 | Reach the game world | Works |
-| Speed | [Being tested](#speed) |
+| Speed | About 108 frames per second while playing. [Details](#speed) |
 
 You need about 25 GB of free space for the game.
 
@@ -50,12 +50,37 @@ do not post it as it is.
 
 ## Speed
 
-Measured while playing in a 1512x949 window, with the game on its LOW preset:
+Measured while playing in a 1512x949 window on the laptop's 120 Hz screen, with the game's LOW preset, DXMT and normal
+priority. To measure it yourself, see [troubleshooting](../troubleshooting.md#measure-the-frame-rate).
 
-- The busiest processor thread used about 95% of a core, and the graphics chip was about 75% busy. So the processor is the
-  limit, and lowering the graphics settings may not help much.
-- The game ran through DXVK. Whisky recommends DXMT for DirectX 11 games, but only sets it up when it starts the game
-  itself. See [test notes](../test-notes.md#findings-for-the-launcher). The two have not been compared yet.
-- Steam had been started at a lower priority by accident. See
-  [troubleshooting](../troubleshooting.md#games-run-at-low-priority). The effect has not been measured yet.
+- **About 108 frames per second.** The slowest 1% of frames took 24 ms or more, which shows as short hitches.
+- **The processor is the limit.** The game's main thread was busy 88% of the time, almost all of it in translated Windows
+  code. The graphics chip was 65% busy.
+- DXMT preparing new effects did not cause the hitches. None of 54 slow frames came at such a moment.
 - When another app is in front, the game slows itself down to 5 frames per second. Do not measure then.
+
+### Use DXMT
+
+The game uses DirectX 11. Started from Steam it runs through DXVK, and DXVK's busiest thread used 86% of a processor core
+here. DXMT's used 41%. The frame rate with DXVK was not measured, so the exact gain is not known.
+
+Close the game, then run this. It puts DXMT's files next to the game and does not replace anything:
+
+```sh
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
+cp -n "$HOME/Library/Application Support/com.franke.Whisky/Libraries/DXMT/x64/"{d3d11,d3d10core,dxgi}.dll "$WINEPREFIX/drive_c/Program Files (x86)/Steam/steamapps/common/Star Trek Online/Star Trek Online/Live/x64/"
+```
+
+To go back to DXVK, delete those three files.
+
+The game's [licence](https://store.steampowered.com/eula/9900_eula_0) forbids using other software to modify the game.
+These files stand in for parts of Windows and leave the game's own files alone, but no statement from the publisher about
+this was found. Decide for yourself.
+
+## The resolution scale option does nothing
+
+Set it in the game's chat instead: `/renderscale 0.5` for half size, `/renderscale 1` for full size. It works straight away.
+Standing still, 0.5 gave 134 frames per second here and 1 gave 118.
+
+Why the option fails is not known yet. About 30 seconds after the test the scale was back near 0.8, so type the command again
+if the picture changes.

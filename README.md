@@ -10,14 +10,14 @@ An unofficial, open source way to play Windows-only [Steam](https://store.steamp
 
 | Game | Steam app ID | Result |
 |---|---|---|
-| [Star Trek Online](docs/games/star-trek-online.md) | 9900 | Runs in a window, and the game world loads. Full screen does not work on a large monitor. |
+| [Star Trek Online](docs/games/star-trek-online.md) | 9900 | Runs in a window at about 108 frames per second. Full screen does not work on a large monitor. |
 
 No other game has been checked. You can try one by following the same steps with its app ID. Please open an issue to
 say how it went.
 
 What to expect before you download a game:
 
-- **DirectX 10 and 11:** Whisky includes two translators for these. Star Trek Online uses one of them.
+- **DirectX 10 and 11:** Whisky includes two translators for these. Star Trek Online runs on both.
 - **DirectX 12:** Whisky needs Apple's Game Porting Toolkit for this. You have to download it from Apple and import
   it in Whisky's settings. Not tested here.
 - **Anti-cheat:** online games that use it often refuse to run outside Windows.

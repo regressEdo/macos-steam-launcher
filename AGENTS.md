@@ -125,7 +125,7 @@ W=/Applications/Whisky.app/Contents/Resources/WhiskyCmd; eval "$("$W" shellenv '
 
 Ask the user to press Play in Steam once the download is finished. Some games then open a launcher of their own, which
 can ask for another login and download more. If a game ignores the mouse in full screen, ask the user to run it in a
-window.
+window. If the game's page in [docs/games](docs/games) has a DXMT step, do it after the download and before the game starts.
 
 **Done when** the user confirms that they see the game. This shows what Steam last saw: `adding` means that the game
 started, `no longer tracking` that it closed.

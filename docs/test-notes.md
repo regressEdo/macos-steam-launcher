@@ -15,7 +15,7 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 | Steam updates itself and starts | Works. Its interface processes stay running and it reaches Steam's servers. |
 | Steam's sign-in page loads | Only with the fix in [`src/loopback_port.c`](../src/loopback_port.c) on this Mac. See [troubleshooting](troubleshooting.md#steam-rejects-its-own-window). |
 | Sign in to Steam | Works, and the sign-in is remembered after a restart |
-| Start a game directly with `steam://rungameid/<app ID>` | Works. Steam was signed in after 20 seconds and the game's launcher was open after 25. |
+| Start a game directly with `steam://rungameid/<app ID>` | Works. Steam was signed in after 20 to 52 seconds, and the game's launcher opened about 5 seconds later. |
 
 ## Findings for the launcher
 
@@ -38,9 +38,18 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 - The fix has to be loaded when Wine starts. Starting Steam from the Whisky app does not load it by default.
 - Whisky keeps DXVK for Steam's own windows and recommends DXMT for DirectX 11 games. Its source shows that `launch` copies
   DXMT's `d3d11.dll`, `d3d10core.dll` and `dxgi.dll` next to the game's program. Starting Steam directly skips that, so
-  games fall back to DXVK. The launcher should start games through `launch`, or copy the files itself.
+  games fall back to DXVK. The launcher should start games through `launch`, or copy the files itself. Copying them by hand
+  works with Star Trek Online.
 - zsh starts background programs at a low priority (nice 5), and games inherit it from Steam. bash does not.
 - Wine can take up to 3 minutes to start because of a slow name lookup. The launcher has to say so, or people
   will think it has frozen and restart it.
 - Steam writes the full command line of each game to `gameprocess_log.txt`. For Star Trek Online that includes a login
   ticket, so the launcher must never collect Steam's logs without cleaning them.
+- macOS sees a Windows game as a program called `wine` without app details, so it cannot turn on Game Mode. Starting Wine from
+  an app that is marked as a game might help. Not tested, and a developer of a Java game
+  [could not get that to work](https://www.developer.apple.com/forums/thread/787702).
+- Frames can come in pairs: two within 5 ms, then none for about 15 ms, so the screen shows fewer than the counter says. In
+  Star Trek Online that was half of the frames while standing still and 12% while playing. DXMT has an option for it,
+  `d3d11.preferredMaxFrameRate`, which is set through `DXMT_CONFIG`. Not tested.
+- On a Retina screen, Wine draws a window at half the sharpness in each direction and macOS enlarges it. DXMT can enlarge the
+  picture itself (`d3d11.metalSpatialUpscaleFactor`), which may look better. Not tested.
