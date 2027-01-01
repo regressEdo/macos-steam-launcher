@@ -3,7 +3,7 @@
 Problems found while getting Windows Steam to run in Whisky on macOS 27.3, and how to check for each one.
 
 Tested with macOS 27.3 (26C62), Apple M5 Pro, Whisky 3.10.7 (engine 4.8.11) and Steam client 1797911173.
-Commands assume the bottle is called `Star Trek Online`.
+Commands assume the bottle is called `Steam`. Problems with a single game are in [games](games).
 
 ## Start here
 
@@ -12,6 +12,9 @@ Commands assume the bottle is called `Star Trek Online`.
 | "steamwebhelper is not responding", error `0x3008`, or a sign-in window that never loads | [Steam rejects its own window](#steam-rejects-its-own-window) |
 | Nothing happens for 1 to 3 minutes after starting Steam | [Slow name lookup](#slow-name-lookup) |
 | You are signed in, but the store or other pages keep loading | [Pages keep loading](#pages-keep-loading) |
+| Steam goes offline, or an online game loses its login | [Steam signs you out](#steam-signs-you-out) |
+| A game ignores the mouse in full screen | Run it in a window. Seen with [Star Trek Online](games/star-trek-online.md#the-first-screen-ignores-the-mouse). |
+| Games are slower than expected | [Games run at low priority](#games-run-at-low-priority) |
 | The first start is slow and your antivirus is busy | [Antivirus scanning](#antivirus-scanning) |
 
 Wait at least 3 minutes before you decide that Steam is stuck. Restarting it early hides the real problem.
@@ -53,7 +56,7 @@ Quit Steam, then run this from a copy of this repository:
 
 ```sh
 clang -O2 -arch x86_64 -arch arm64 -dynamiclib -o loopback_port.dylib src/loopback_port.c
-eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Star Trek Online')"
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
 DYLD_INSERT_LIBRARIES="$PWD/loopback_port.dylib" wine64 'C:\Program Files (x86)\Steam\Steam.exe'
 ```
 
@@ -82,8 +85,35 @@ Setting `RES_OPTIONS="timeout:1 attempts:1"` did not help. Why the lookups go un
 **Cause.** Not proven. It happened once, right after the first sign-in. Steam's browser had no web connections
 open, although the same pages loaded in under half a second outside Steam.
 
-**Fix.** Quit Steam completely and start it again. Your sign-in is remembered. If you only want to install the
-game, you can skip the store page by adding `steam://install/9900` to the end of the command that starts Steam.
+**Fix.** Quit Steam completely and start it again. Your sign-in is remembered. If you only want to install a
+game, you can skip the store page by adding `steam://install/<app ID>` to the end of the command that starts Steam.
+
+## Steam signs you out
+
+**Cause.** The Mac version of Steam is open too. Here Steam signed the Windows version out 7 seconds after the Mac
+version was started with the same account. The Windows version does not sign in again by itself.
+
+**Check.** A number above 0 means that it has happened:
+
+```sh
+cat ~/Library/Containers/com.franke.Whisky/Bottles/*/drive_c/Program*x86*/Steam/logs/connection_log.txt | grep -c 'Session Replaced'
+```
+
+**Fix.** Quit the Mac version and keep it closed while you play. Then quit Windows Steam and start it again.
+
+## Games run at low priority
+
+**Cause.** If you start Steam from Terminal with `&` at the end, zsh gives it a lower priority. Every game inherits that, so
+other apps get the processor first. zsh is the default shell on a Mac.
+
+**Check.** Run this while the game is open. The number should be 0. 5 means low priority:
+
+```sh
+ps -axo nice=,command= | grep -i 'steam\.exe' | grep -v grep | awk '{print $1}' | sort -u
+```
+
+**Fix.** Quit Steam, run `unsetopt bg_nice` in the same Terminal window, and start Steam again. How much speed this gains has
+not been measured yet.
 
 ## Antivirus scanning
 
@@ -105,5 +135,6 @@ Turning off msync was also tried, but that test was too short to prove anything.
 
 ## Reporting a problem
 
-Open an issue with your macOS version, Mac model, Whisky version, the result of the checks above and any VPN,
-firewall or antivirus you use. Steam's logs can contain your account name and IP address, so remove those first.
+Open an issue with the game and its app ID, your macOS version, Mac model, Whisky version, the result of the checks above and any VPN,
+firewall or antivirus you use. Steam's logs can contain your account name, IP address and login tickets, so remove
+those first.

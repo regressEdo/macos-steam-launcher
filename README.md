@@ -1,11 +1,26 @@
-# STO macOS Installer
+# macOS Steam Launcher
 
-An unofficial, open source installer for playing
-[Star Trek Online](https://store.steampowered.com/app/9900/Star_Trek_Online/) on a Mac.
-The game only ships for Windows.
+An unofficial, open source way to play Windows-only [Steam](https://store.steampowered.com/) games on a Mac.
 
-> **Status: in testing. There is no installer to download yet.**
-> The approach is being tried by hand first. Progress is in [docs/test-notes.md](docs/test-notes.md).
+> **Status: in testing. There is no launcher to download yet.**
+> You can already set it up [with an AI assistant](#set-it-up-now-with-an-ai-assistant), or by hand with the steps
+> in [AGENTS.md](AGENTS.md).
+
+## Games
+
+| Game | Steam app ID | Result |
+|---|---|---|
+| [Star Trek Online](docs/games/star-trek-online.md) | 9900 | Runs in a window, and the game world loads. Full screen does not work on a large monitor. |
+
+No other game has been checked. You can try one by following the same steps with its app ID. Please open an issue to
+say how it went.
+
+What to expect before you download a game:
+
+- **DirectX 10 and 11:** Whisky includes two translators for these. Star Trek Online uses one of them.
+- **DirectX 12:** Whisky needs Apple's Game Porting Toolkit for this. You have to download it from Apple and import
+  it in Whisky's settings. Not tested here.
+- **Anti-cheat:** online games that use it often refuse to run outside Windows.
 
 ## Compatibility
 
@@ -20,29 +35,31 @@ Windows games on Apple Silicon currently rely on Rosetta. Apple is reducing Rose
 [has not said whether tools like this will keep working](https://bridgeplay.dev/guides/rosetta-after-macos-27).
 
 If Steam does not start or its window stays empty, see [docs/troubleshooting.md](docs/troubleshooting.md).
-macOS 27.3 has a bug that blocks Steam on Macs with some VPNs, firewalls or antivirus tools, and this
+macOS 27.3 has a bug that blocks Windows Steam on Macs with some VPNs, firewalls or antivirus tools, and this
 repository has a fix for it.
 
 ## Set it up now with an AI assistant
 
-Until the installer exists, an AI assistant that can run commands on your Mac can do the setup. Paste this:
+Until the launcher exists, an AI assistant that can run commands on your Mac can do the setup. Put the store link of
+your game in the first line and paste this:
 
 ```text
-Clone https://github.com/regressEdo/sto-macos-installer, read AGENTS.md and follow it to get
-Star Trek Online running on this Mac. Stop and ask me whenever it says that I have to do something.
+I want to play https://store.steampowered.com/app/9900/ on this Mac.
+Clone https://github.com/regressEdo/macos-steam-launcher, read AGENTS.md and follow it.
+Stop and ask me whenever it says that I have to do something.
 ```
 
-You sign in to Steam and the game yourself. You can also follow the steps in [AGENTS.md](AGENTS.md) by hand.
+You sign in to Steam and your games yourself.
 
 ## How it will work
 
-The installer will set up [Whisky](https://github.com/frankea/Whisky), a free app that runs Windows
-programs on a Mac, then install the Windows version of Steam and the game inside it. You will need your
-own Steam account and about 25 GB of free space.
+The launcher will set up [Whisky](https://github.com/frankea/Whisky), a free app that runs Windows programs on a Mac,
+and install the Windows version of Steam in it. All your games share that one Steam. You will need your own Steam
+account, and about 5 GB of free space on top of the size of your games.
 
 This repository contains no game files, and none of Steam, Whisky or Wine.
 
 ## Licence
 
-[MIT](LICENSE). This is a fan project. It is not affiliated with or endorsed by the makers of
-Star Trek Online, Valve, Apple or the Whisky project. Trademarks belong to their owners.
+[MIT](LICENSE). This is a fan project. It is not affiliated with or endorsed by Valve, Apple, the Whisky project or
+the makers of any game. Trademarks belong to their owners.
