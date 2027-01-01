@@ -19,6 +19,10 @@ This is the only setup being tested. Other macOS versions and Macs may work, but
 Windows games on Apple Silicon currently rely on Rosetta. Apple is reducing Rosetta in macOS 28 and
 [has not said whether tools like this will keep working](https://bridgeplay.dev/guides/rosetta-after-macos-27).
 
+If Steam does not start or its window stays empty, see [docs/troubleshooting.md](docs/troubleshooting.md).
+macOS 27.3 has a bug that blocks Steam on Macs with some VPNs, firewalls or antivirus tools, and this
+repository has a fix for it.
+
 ## How it will work
 
 The installer will set up [Whisky](https://github.com/frankea/Whisky), a free app that runs Windows

@@ -1,0 +1,99 @@
+# Troubleshooting
+
+Problems found while getting Windows Steam to run in Whisky on macOS 27.3, and how to check for each one.
+
+Tested with macOS 27.3 (26C62), Apple M5 Pro, Whisky 3.10.7 (engine 4.8.11) and Steam client 1797911173.
+Commands assume the bottle is called `Star Trek Online`.
+
+## Start here
+
+| What you see | Likely cause |
+|---|---|
+| "steamwebhelper is not responding", error `0x3008`, or a sign-in window that never loads | [Steam rejects its own window](#steam-rejects-its-own-window) |
+| Nothing happens for 1 to 3 minutes after starting Steam | [Slow name lookup](#slow-name-lookup) |
+| The first start is slow and your antivirus is busy | [Antivirus scanning](#antivirus-scanning) |
+
+Wait at least 3 minutes before you decide that Steam is stuck. Restarting it early hides the real problem.
+
+## Steam rejects its own window
+
+**Cause.** A macOS 27.3 bug. When a network filter is active, macOS can report port 0 for a new local
+connection. Steam uses that port to check that its window belongs to it. The check fails, so Steam refuses the
+connection and the window never loads. Filters come with VPNs, firewalls and security tools. Microsoft Defender,
+LuLu and VPN apps have been reported as triggers. See [WineHQ bug 60704](https://bugs.winehq.org/show_bug.cgi?id=60704).
+
+**Check your Mac.** This does not need Wine or Steam:
+
+```sh
+perl -MSocket -MFcntl -e 'socket(L,2,1,0); bind(L,pack_sockaddr_in(0,inet_aton("127.0.0.1"))); listen(L,9); socket(C,2,1,0); fcntl(C,F_SETFL,O_NONBLOCK); connect(C,getsockname(L)); print((unpack_sockaddr_in(getsockname(C)))[0] ? "OK\n" : "AFFECTED\n")'
+```
+
+**Check Steam.** A number above 0 means Steam has rejected its own window:
+
+```sh
+cat ~/Library/Containers/com.franke.Whisky/Bottles/*/drive_c/Program*x86*/Steam/logs/transport_steamui.txt | grep -c 'Connection rejected'
+```
+
+**List active filters:**
+
+```sh
+systemextensionsctl list | grep 'activated enabled'
+```
+
+**Fix.** Either of these:
+
+- If the filter is a VPN or firewall that you installed yourself, turn it off while you play. Do not turn off
+  security software on a Mac that your employer or school manages.
+- Keep the filter on and use [`src/loopback_port.c`](../src/loopback_port.c). It reserves the port before
+  connecting, so macOS has a real one to report. It only touches connections inside your own Mac, and the filter
+  still sees them. You need Apple's command line tools (`xcode-select --install`).
+
+Quit Steam, then run this from a copy of this repository:
+
+```sh
+clang -O2 -arch x86_64 -arch arm64 -dynamiclib -o loopback_port.dylib src/loopback_port.c
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Star Trek Online')"
+DYLD_INSERT_LIBRARIES="$PWD/loopback_port.dylib" wine64 'C:\Program Files (x86)\Steam\Steam.exe'
+```
+
+The fix only loads if nothing else is running in the bottle. Starting Steam from the Whisky app does not use it.
+
+**Result here.** Without the fix, Steam rejected all 87 connections and the sign-in page never loaded. With it,
+the connection was accepted and the page was created in both completed starts.
+
+## Slow name lookup
+
+**Cause.** Each time Wine starts, it looks up your Mac's own name in DNS. If no answer comes back, each lookup
+takes about 30 seconds, and there are several. Nothing uses the processor meanwhile, so it looks frozen.
+
+**Check.** While it seems stuck, run this. If it prints a line with `dns_res_send`, this is the cause:
+
+```sh
+sample "$(pgrep -f wineboot.exe | head -1)" 1 2>/dev/null | grep -m1 dns_res_send
+```
+
+**Fix.** None yet. Wait: it continues by itself, after 1.5 to 3 minutes here. It does not happen on every start.
+Setting `RES_OPTIONS="timeout:1 attempts:1"` did not help. Why the lookups go unanswered is not known.
+
+## Antivirus scanning
+
+**Cause.** Antivirus tools can scan each file when it is first opened, and Wine opens thousands. Here the first
+open of an engine file took about 2 ms and the second 0.1 ms. Microsoft Defender used up to 2.6 processor cores
+while Steam started.
+
+**Fix.** Usually nothing: later starts are faster. Excluding the Whisky engine and bottle folders lowered the
+load, but it **did not fix the sign-in window**, and excluded folders are no longer checked for malware.
+
+## Things that did not fix the sign-in window
+
+- Turning off graphics acceleration (`-cef-disable-gpu -cef-disable-gpu-compositing`)
+- Clearing Steam's browser cache (`htmlcache`)
+- Whisky's recommended Steam settings, which were already on
+- Antivirus folder exclusions
+
+Turning off msync was also tried, but that test was too short to prove anything.
+
+## Reporting a problem
+
+Open an issue with your macOS version, Mac model, Whisky version, the result of the checks above and any VPN,
+firewall or antivirus you use. Steam's logs can contain your account name and IP address, so remove those first.
