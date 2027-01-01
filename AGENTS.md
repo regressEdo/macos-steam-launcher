@@ -30,7 +30,7 @@ J="$(mktemp -d)/game.json"; curl -fsS -o "$J" "https://store.steampowered.com/ap
 
 **Done when:** it prints the name of the user's game, then `false`. If it prints `true`, the game has a Mac version, so
 suggest that first. Warn the user before they download if the store page asks for DirectX 12 or mentions anti-cheat.
-The [README](README.md#games) says why.
+The [README](README.md#games) says why. For DirectX 12, do [these steps](docs/troubleshooting.md#add-directx-12) after step 4.
 
 ## 2. Check the Mac
 
@@ -107,8 +107,9 @@ DYLD_INSERT_LIBRARIES="$PWD/loopback_port.dylib" wine64 'C:\Program Files (x86)\
 
 - Keep the `bg_nice` line. Without it, zsh starts Steam at a low priority, and every game inherits that.
 - Do not put `nohup`, `env` or another system program in front of `wine64`. macOS then drops the fix silently.
-- The fix only loads if no other Wine program is running in the bottle. Starting Steam from the Whisky app does not
-  load it.
+- The fix only loads if no other Wine program is running in the bottle. Starting Steam or a game from the Whisky
+  app does not load it.
+- Quit Whisky before you start Steam. Quitting it later also closes Steam and the game.
 - If Steam closes when your command ends, your tool stops background programs. Ask the user to run the block in
   Terminal.
 

@@ -16,6 +16,8 @@ Commands assume the bottle is called `Steam`. Problems with a single game are in
 | A game ignores the mouse in full screen | Run it in a window. Seen with [Star Trek Online](games/star-trek-online.md#the-first-screen-ignores-the-mouse). |
 | Games are slower than expected | [Measure the frame rate](#measure-the-frame-rate), then check for [DXVK](#games-run-on-dxvk) and [low priority](#games-run-at-low-priority) |
 | Game Mode does not turn on | [macOS does not see a game](#game-mode-does-not-turn-on) |
+| Steam or the game closes without an error | [Whisky was closed](#steam-and-the-game-close-by-themselves) |
+| A game asks for DirectX 12 | [Add DirectX 12](#add-directx-12) |
 | The first start is slow and your antivirus is busy | [Antivirus scanning](#antivirus-scanning) |
 
 Wait at least 3 minutes before you decide that Steam is stuck. Restarting it early hides the real problem.
@@ -61,7 +63,8 @@ eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
 DYLD_INSERT_LIBRARIES="$PWD/loopback_port.dylib" wine64 'C:\Program Files (x86)\Steam\Steam.exe'
 ```
 
-The fix only loads if nothing else is running in the bottle. Starting Steam from the Whisky app does not use it.
+The fix only loads if nothing else is running in the bottle. Starting Steam from the Whisky app does not use it, and neither does
+clicking a game in its Library.
 
 **Result here.** Without the fix, Steam rejected all 87 connections and the sign-in page never loaded. With it,
 the connection was accepted and the page was created in both completed starts.
@@ -126,6 +129,46 @@ game, it falls back to DXVK. In Star Trek Online, DXVK's busiest thread used twi
 **Fix.** Copy DXMT's files there. [Star Trek Online's page](games/star-trek-online.md#use-dxmt) has the command. For another game,
 change the folder at the end. DXMT was slower in part of
 [one benchmark](https://xenospectrum.com/en/fx-steam-launcher-steamos-mac-silicon-graphics-pipeline/), so measure both.
+
+## Steam and the game close by themselves
+
+Quitting Whisky also ends everything that runs in its bottles, and closing its window quits it. Steam's logs then just stop,
+without an error. Keep Whisky closed while you play, or open its settings and turn off **Terminate Wine processes when Whisky
+closes**. Found in Whisky's source code, and the Mac's log showed it here: Steam ended in the same seconds as Whisky.
+
+## Add DirectX 12
+
+Only games that ask for DirectX 12 need this. Tested with Game Porting Toolkit 4.0 beta 4 and a small test program. No
+DirectX 12 game has been tried yet.
+
+1. Close your games and Windows Steam.
+2. Sign in to [Apple's download page](https://developer.apple.com/download/all/?q=game%20porting%20toolkit) with your Apple
+   Account and download the Game Porting Toolkit. You do not need to open the file.
+3. In Whisky, press Command and comma to open the settings. Scroll down to Game Porting Toolkit, click **Import from Game
+   Porting Toolkit…** and choose the `.dmg` file. Beta 4 needs Whisky 3.10.6 or newer.
+4. Let Whisky prepare the bottle. This does not start Steam. It gives Steam its own copy of a file that the toolkit replaces,
+   because Steam's window cannot work with Apple's version, according to Whisky's source code.
+
+```sh
+/Applications/Whisky.app/Contents/Resources/WhiskyCmd run 'Steam' 'C:\Program Files (x86)\Steam\Steam.exe' --command > /dev/null
+```
+
+**Done when** this prints `ready`. Then start Steam as usual.
+
+```sh
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"; [ -n "$CX_APPLEGPTK_LIBD3DSHARED_PATH" ] && ! head -c 128 "$WINEPREFIX/drive_c/windows/system32/dxgi.dll" | grep -aq 'Wine builtin DLL' && echo ready
+```
+
+The test program filled a picture with one colour through DirectX 12 and read it back. That worked before the import too, but
+with Wine's own translator, which offers games much less:
+
+| | Before | After |
+|---|---|---|
+| Highest feature level | 11_0 | 12_2 |
+| Highest shader model | 6.0 | 6.8 |
+
+DirectX 11 games then also use Apple's translator, called D3DMetal, instead of DXVK. Games with DXMT's files next to them keep
+DXMT. Both were checked with a small test program.
 
 ## Measure the frame rate
 

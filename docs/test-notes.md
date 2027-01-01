@@ -16,6 +16,7 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 | Steam's sign-in page loads | Only with the fix in [`src/loopback_port.c`](../src/loopback_port.c) if macOS has the port bug. See [troubleshooting](troubleshooting.md#steam-rejects-its-own-window). |
 | Sign in to Steam | Works, and the sign-in is remembered after a restart |
 | Start a game directly with `steam://rungameid/<app ID>` | Works. Steam was signed in after 20 to 52 seconds, and the game's launcher opened about 5 seconds later. |
+| Import Apple's Game Porting Toolkit 4.0 beta 4 | Works. A test program then gets DirectX 12 with feature level 12_2. See [Add DirectX 12](troubleshooting.md#add-directx-12). |
 
 ## Findings for the launcher
 
@@ -40,6 +41,12 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
   DXMT's `d3d11.dll`, `d3d10core.dll` and `dxgi.dll` next to the game's program. Starting Steam directly skips that, so
   games fall back to DXVK. The launcher should start games through `launch`, or copy the files itself. Copying them by hand
   works with Star Trek Online.
+- `whisky run <bottle> <program> --command` prepares a bottle and only prints the start command. A launcher that starts Wine
+  itself has to call it first. Otherwise Steam's window gets the wrong graphics files once Apple's toolkit is imported.
+- Clicking a game in Whisky's Library starts it at once, without the port fix. Without Apple's toolkit it also switches the
+  bottle to DXVK. Importing the toolkit switched it back.
+- Quitting Whisky ends Steam and the game, unless the user changes a setting (`killOnTerminate`). The launcher should not leave
+  Whisky open.
 - zsh starts background programs at a low priority (nice 5), and games inherit it from Steam. bash does not.
 - Wine can take up to 3 minutes to start because of a slow name lookup. The launcher has to say so, or people
   will think it has frozen and restart it.

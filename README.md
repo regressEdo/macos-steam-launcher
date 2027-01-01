@@ -18,8 +18,9 @@ say how it went.
 What to expect before you download a game:
 
 - **DirectX 10 and 11:** Whisky includes two translators for these. Star Trek Online runs on both.
-- **DirectX 12:** Whisky needs Apple's Game Porting Toolkit for this. You have to download it from Apple and import
-  it in Whisky's settings. Not tested here.
+- **DirectX 12:** Whisky needs Apple's Game Porting Toolkit for this. You download it from Apple and import it in
+  Whisky's settings, [step by step here](docs/troubleshooting.md#add-directx-12). A small test program works, but no
+  DirectX 12 game has been tried yet.
 - **Anti-cheat:** online games that use it often refuse to run outside Windows.
 
 ## Compatibility

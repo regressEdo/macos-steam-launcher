@@ -57,6 +57,8 @@ depends on your Mac. To measure it, see [troubleshooting](../troubleshooting.md#
 - **The processor is the limit.** The game's main thread was busy 88% of the time, almost all of it in translated Windows
   code. The graphics chip was 65% busy.
 - DXMT preparing new effects did not cause the hitches. None of 54 slow frames came at such a moment.
+- A second recording had 28 hitches in 70 seconds. In 8 of the 18 that could be examined, the game's main thread stood still
+  for 8 ms or more, which happened in none of 1010 normal moments. Reading from disk explained only a few.
 - When another app is in front, the game slows itself down to 5 frames per second. Do not measure then.
 
 ### Turn on V-sync
@@ -72,7 +74,7 @@ the Mac has less to do:
 | Graphics chip, used by the game | 65% | 51% |
 | Processor power used by the game | 14.4 W | 11.6 W |
 
-It does not remove the short hitches. What causes those is still being tested.
+It does not remove the short hitches, and their cause is not known yet.
 
 ### Use DXMT
 
@@ -86,7 +88,8 @@ eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
 cp -n "$HOME/Library/Application Support/com.franke.Whisky/Libraries/DXMT/x64/"{d3d11,d3d10core,dxgi}.dll "$WINEPREFIX/drive_c/Program Files (x86)/Steam/steamapps/common/Star Trek Online/Star Trek Online/Live/x64/"
 ```
 
-To go back to DXVK, delete those three files.
+To go back to DXVK, delete those three files. If you have [added DirectX 12](../troubleshooting.md#add-directx-12), the game
+keeps DXMT, and deleting the files moves it to Apple's D3DMetal instead. That one has not been tried with this game.
 
 The game's [licence](https://store.steampowered.com/eula/9900_eula_0) forbids using other software to modify the game.
 These files stand in for parts of Windows and leave the game's own files alone, but no statement from the publisher about
