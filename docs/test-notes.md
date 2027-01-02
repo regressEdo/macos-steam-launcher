@@ -60,5 +60,13 @@ Whisky 3.10.7 from the `frankea/whisky` Homebrew tap.
 - Frames can come in pairs: two within 5 ms, then none for about 15 ms, so the screen shows fewer than the counter says. In
   Star Trek Online that was half of the frames while standing still and 12% while playing. Turning on V-sync in the game
   fixed it. DXMT also has an option, `d3d11.preferredMaxFrameRate`, which is set through `DXMT_CONFIG`. Not tested.
-- On a Retina screen, Wine draws a window at half the sharpness in each direction and macOS enlarges it. DXMT can enlarge the
-  picture itself (`d3d11.metalSpatialUpscaleFactor`), which may look better. Not tested.
+- On a Retina screen, Wine draws a window at half the sharpness in each direction and macOS enlarges it. Three registry values
+  [fix that](troubleshooting.md#a-game-looks-blurry-on-a-retina-screen). The launcher should offer this for each game and not turn it
+  on by itself, because it makes the game slower. DXMT can also enlarge the picture itself (`d3d11.metalSpatialUpscaleFactor`),
+  which should cost less. Not tested.
+- Wine reads its Retina setting only for the whole bottle. Whether a program adapts to high DPI can be set for each program, with
+  `dpiAwareness` under `Image File Execution Options`. The compatibility setting `HIGHDPIAWARE` had no effect.
+- Apple's D3DMetal tells games that the Mac has an NVIDIA card while MetalFX is on in Whisky, which is the default, and an AMD card
+  while it is off. Star Trek Online ran with the NVIDIA one.
+- A terminal that is allowed to record the screen can take a picture of one Wine window, even behind others:
+  `screencapture -x -o -l<window number> picture.png`. This is how the sharpness was checked.

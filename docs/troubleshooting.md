@@ -15,6 +15,7 @@ Commands assume the bottle is called `Steam`. Problems with a single game are in
 | Steam goes offline, or an online game loses its login | [Steam signs you out](#steam-signs-you-out) |
 | A game ignores the mouse in full screen | Run it in a window. Seen with [Star Trek Online](games/star-trek-online.md#the-first-screen-ignores-the-mouse). |
 | Games are slower than expected | [Measure the frame rate](#measure-the-frame-rate), then check for [DXVK](#games-run-on-dxvk) and [low priority](#games-run-at-low-priority) |
+| A game looks blurry on a Retina screen | [It only gets a quarter of the pixels](#a-game-looks-blurry-on-a-retina-screen) |
 | Game Mode does not turn on | [macOS does not see a game](#game-mode-does-not-turn-on) |
 | Steam or the game closes without an error | [Whisky was closed](#steam-and-the-game-close-by-themselves) |
 | A game asks for DirectX 12 | [Add DirectX 12](#add-directx-12) |
@@ -185,11 +186,65 @@ Apple's Metal overlay can show it and write it to a log. Quit Steam, then use th
 [AGENTS.md](../AGENTS.md#6-start-steam-and-install-the-game) with `MTL_HUD_ENABLED=1 MTL_HUD_LOG_ENABLED=1` added at the start of
 its last line. The overlay then appears in the windows of Steam and its games.
 
+Do not use it for Steam together with [full resolution](#a-game-looks-blurry-on-a-retina-screen). Steam's window stayed black when
+both were on and the overlay had been moved to the left with `MTL_HUD_ALIGNMENT`. The overlay had crashed the program that draws the
+window, and the log said `MTLTextureDescriptor has width (38400) greater than the maximum allowed size of 32768`. In the game itself
+the overlay kept working.
+
 Play for a minute, then run this. It reads roughly the last minute, and may list Steam's own windows too:
 
 ```sh
 eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
 grep 'metal-HUD: ' "$WINEPREFIX/steam-start.log" | tail -60 | awk -F'metal-HUD: ' '{p=$1; sub(/.*wine\[/,"",p); sub(/:.*/,"",p); n=split($2,v,","); for(i=4;i<=n;i+=2){t[p]+=v[i]; c[p]++}} END {for(p in t) if(t[p]) printf "process %s: %.0f frames per second\n", p, c[p]*1000/t[p]}'
+```
+
+## A game looks blurry on a Retina screen
+
+**Cause.** Wine tells a game that a Retina screen is half as wide and half as high as it really is. macOS then enlarges every
+pixel of the game to 2x2 pixels of the screen. A resolution scale inside the game cannot make up for that.
+
+**Check.** Take a screenshot and zoom in on small text in the game. If it is made of 2x2 blocks, this is the cause.
+
+**Fix.** Quit the game and Windows Steam, then run this. In the first line, put the name of your game's program:
+
+```sh
+GAME=GameClient.exe
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
+wine64 reg add 'HKCU\Software\Wine\Mac Driver' /v RetinaMode /t REG_SZ /d y /f
+wine64 reg add 'HKCU\Control Panel\Desktop' /v LogPixels /t REG_DWORD /d 192 /f
+wine64 reg add 'HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\'"$GAME" /v dpiAwareness /t REG_DWORD /d 2 /f
+wineserver -w
+```
+
+The last line waits until Wine has stopped, which took 45 seconds here. Then start Steam as usual.
+
+The first setting gives the bottle all pixels of the screen, the second makes Steam draw itself at 200% so that it keeps its
+size, and the third stops Wine from enlarging the game. This is what a test window with one-pixel lines showed, with DXMT and
+with Apple's D3DMetal:
+
+| Settings | One pixel of the game covers |
+|---|---|
+| None | 2x2 pixels of the screen |
+| Retina mode | 1 pixel, but programs that do not adapt become half as big |
+| Retina mode and 192 DPI | 2x2 pixels, no gain |
+| All three | 1 pixel |
+
+What changes:
+
+- **The game gets slower**, because it draws four times as many pixels. Lower its resolution scale or its antialiasing.
+- **Its window and interface are half as big at first.** Change both in the game.
+- **It counts for all screens.** On one that is not Retina, the game then draws four times as many pixels as the screen shows, so
+  it gets slower there without looking better.
+
+To undo it, quit the game and Steam, then run this and start Steam again:
+
+```sh
+GAME=GameClient.exe
+eval "$(/Applications/Whisky.app/Contents/Resources/WhiskyCmd shellenv 'Steam')"
+wine64 reg add 'HKCU\Software\Wine\Mac Driver' /v RetinaMode /t REG_SZ /d n /f
+wine64 reg add 'HKCU\Control Panel\Desktop' /v LogPixels /t REG_DWORD /d 96 /f
+wine64 reg delete 'HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\'"$GAME" /v dpiAwareness /f
+wineserver -w
 ```
 
 ## Game Mode does not turn on

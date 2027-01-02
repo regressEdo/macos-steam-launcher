@@ -2,7 +2,7 @@
 
 Steam app ID 9900, [store page](https://store.steampowered.com/app/9900/Star_Trek_Online/). Windows only.
 
-Tested 2027-01-01 on macOS 27.3 with Apple Silicon and Whisky 3.10.7.
+Tested on 2027-01-01 and 2027-01-02 on macOS 27.3 with Apple Silicon and Whisky 3.10.7.
 
 **Result: runs in a window, and the game world loads.** Full screen does not work on a large monitor.
 
@@ -15,9 +15,10 @@ Tested 2027-01-01 on macOS 27.3 with Apple Silicon and Whisky 3.10.7.
 | Start the game with Engage | Works |
 | Play in full screen | Does not work, [see below](#the-first-screen-ignores-the-mouse) |
 | Play in a window | Works |
+| Sharp picture on a Retina screen | Works after [one change](#the-picture-is-blurry-on-a-retina-screen) |
 | Log in to the game's servers | Works, if you are [quick on the first screen](#connection-to-the-account-server-timed-out) |
 | Reach the game world | Works |
-| Speed | About 108 frames per second while playing. [Details](#speed) |
+| Speed | About 100 frames per second while playing. [Details](#speed) |
 
 You need about 25 GB of free space for the game.
 
@@ -50,8 +51,8 @@ do not post it as it is.
 
 ## Speed
 
-Measured while playing in a window on a 120 Hz screen, with the game's LOW preset, DXMT and normal priority. Your speed
-depends on your Mac. To measure it, see [troubleshooting](../troubleshooting.md#measure-the-frame-rate).
+Measured while playing in a window on a 120 Hz screen, with the game's LOW preset, DXMT and normal priority, before the change for
+Retina screens. Your speed depends on your Mac. To measure it, see [troubleshooting](../troubleshooting.md#measure-the-frame-rate).
 
 - **About 108 frames per second.** The slowest 1% of frames took 24 ms or more, which shows as short hitches.
 - **The processor is the limit.** The game's main thread was busy 88% of the time, almost all of it in translated Windows
@@ -91,17 +92,47 @@ cp -n "$HOME/Library/Application Support/com.franke.Whisky/Libraries/DXMT/x64/"{
 To go back to DXVK, delete those three files.
 
 This game does not need DirectX 12. If you have [added it](../troubleshooting.md#add-directx-12) for another one, the game keeps
-DXMT, but its launcher needs the extra step described there. Deleting the three files then moves the game to Apple's D3DMetal
-instead of DXVK, which has not been tried with this game.
+DXMT, but its launcher needs the extra step described there.
 
 The game's [licence](https://store.steampowered.com/eula/9900_eula_0) forbids using other software to modify the game.
 These files stand in for parts of Windows and leave the game's own files alone, but no statement from the publisher about
 this was found. Decide for yourself.
 
-## The resolution scale makes no visible difference
+### Or use Apple's D3DMetal
 
-Leave it at full size by typing `/renderscale 1` in the game's chat.
+If you have [imported Apple's toolkit](../troubleshooting.md#add-directx-12), deleting the three DXMT files moves the game to Apple's
+translator. It ran for 28 minutes without a problem, and the Mac had less to do:
 
-`/renderscale 0.5` and the option in the game's menu made no visible difference here, and the reason is not known yet. The
-game does react to the command: its graphics memory changes by the expected amount. Standing still without V-sync, 0.5 gave
-134 frames per second and 1 gave 118.
+| | DXMT | D3DMetal |
+|---|---|---|
+| Frames per second | 91 | 103 |
+| Short hitches per minute | 46 | 39 |
+| Processor, where 100% is one core | 411% | 262% |
+| Processor power used by the game | 11.6 W | 8.9 W |
+| Graphics chip, used by the game | 51% | 58% |
+
+Both with V-sync. The two sessions took place in different parts of the game, so this is **not a fair comparison yet**.
+
+## The picture is blurry on a Retina screen
+
+The game draws only a quarter of the pixels of a Retina screen, and macOS enlarges the result. The **resolution scale** in the
+options, on the Display tab, works, but only inside that small picture. That is why it seemed to change nothing here.
+
+**Fix.**
+
+1. Follow [these steps](../troubleshooting.md#a-game-looks-blurry-on-a-retina-screen). The program is `GameClient.exe`.
+2. The window now opens half as wide and high. Before you start the game, double the values of `GfxSettings.Windowedwidth`,
+   `Windowedheight`, `Screenxpos` and `Screenypos` in `Star Trek Online/Live/localdata/Gameprefs.Pref`, inside the game's folder.
+3. The interface is half as big too. In the options, open the Basic tab and raise
+   [Interface Scale](https://steamcommunity.com/app/9900/discussions/0/864969953544708602).
+4. If the game is too slow, lower the resolution scale on the Display tab. At 0.5 the game draws its world with as many pixels as
+   before the change, while the interface stays sharp.
+
+With a scale of 0.83 to 0.9, 8x MSAA and Apple's D3DMetal the game ran at about 100 frames per second. The graphics chip was then 89%
+busy, so 1 will be slower. This was a short test of 37 seconds.
+
+The scale was checked in screenshots: an enlarged picture has a regular pattern that shows how far it was enlarged. It matched
+the setting exactly, at 0.83 and at 0.9.
+
+**Fullscreen resolution is greyed out.** That is normal while the display mode is Windowed. The resolution is then the size of the
+window, and the resolution scale is the setting to change.
